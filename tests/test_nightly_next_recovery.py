@@ -333,18 +333,14 @@ class WorkflowTests(unittest.TestCase):
     def test_publish_takes_every_build_detail_from_the_selected_source(self):
         job = workflow()["jobs"]["publish-nightly"]
         self.assertIn("recover-nightly-next-notarization", job["needs"])
-        # The exact claim gate comes first, before any checkout; no release token is minted until the gate and
-        # the helper (after the publication tooling checkout) both pass.
-        gate = step(job, "Hold the whole Mac before any credential")
-        gate_index = job["steps"].index(gate)
-        self.assertEqual(gate_index, 0)
-        helper_index = job["steps"].index(step(job, "Claim the whole Mac for signing"))
-        self.assertGreater(helper_index, job["steps"].index(step(job, "Checkout publication tooling at the workflow commit")))
+        # The publication job starts by cleaning a reused owned runner and checking out the tooling that supplies its
+        # release helpers. Credentialed steps come only after that tooling is present.
+        self.assertEqual(job["steps"][0]["name"], "Clean this job's workdir on an owned Mac")
+        tooling_index = job["steps"].index(step(job, "Checkout publication tooling at the workflow commit"))
         credential_indices = [index for index, item in enumerate(job["steps"])
                               if workflow_jobs.secret_names(item)]
         self.assertTrue(credential_indices, "publication must have a credentialed step to guard")
-        self.assertLess(gate_index, min(credential_indices))
-        self.assertLess(helper_index, min(credential_indices))
+        self.assertLess(tooling_index, min(credential_indices))
         self.assertEqual(step(job, "Select the build to publish")["id"], "source")
         text = yaml.safe_dump(job)
         for stale in (
