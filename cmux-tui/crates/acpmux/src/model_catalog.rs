@@ -136,7 +136,7 @@ pub fn resolve(option: &Value, requested: &str) -> Result<String, String> {
 // back, a letter joined to a digit split, `fable5` as `fable-5`, with and without `claude-`)
 // against the keys of every model id and alias the harness's catalog entry lists, then against
 // derived spellings (`astra-6.2`, `gpt-6.2`, bare `claude`), then a family word alone, which goes
-// to the family's newest model (`astra` -> `gpt-6.2-astra`). One id: that id. A key two ids
+// to the family's newest model (`astra` -> `gpt-6.3-astra`). One id: that id. A key two ids
 // share (`gpt-6.2`: astra or sol; bare `claude`): ambiguous, the only refusal. None: the name passes through unchanged,
 // and the harness decides. A trailing `[1m]`-style suffix is kept as given. A name the catalog
 // lists exactly (an id, or an alias such as `opus` that the harness takes itself) is never
@@ -331,7 +331,7 @@ impl<'a> Tier<'a> {
 ///
 /// Three tiers, first hit wins: the ids and aliases themselves (`fable5.2`, `GPT 5.6`); then
 /// their derived spellings (`Astra 6.2`, `gpt-6.2`, `claude`); then a family word alone, which
-/// goes to that family's newest model (`astra` -> `gpt-6.2-astra`, `sol` -> `gpt-6.2-sol`). In
+/// goes to that family's newest model (`astra` -> `gpt-6.3-astra`, `sol` -> `gpt-6.2-sol`). In
 /// the first two tiers a key two ids share is ambiguous; in the third, only two newest of equal
 /// version are.
 pub fn canonical_among<'a, I>(models: I, name: &str) -> Result<Canonical, Ambiguous>
